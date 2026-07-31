@@ -5,6 +5,8 @@ const authRoutes = require("./src/routes/authRoutes.js");
 const connectDb = require("./src/config/db.js");
 
 const app = express();
+app.use(express.json());
+app.use(express.urlencoded({extended:true}));
 
 app.get("/", (req, res) => {
     res.send("phone-pe backend is running")
