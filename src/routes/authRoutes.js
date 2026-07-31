@@ -5,5 +5,6 @@ const {registerUser, loginUser, setupMpin, getUserProfile} = require("../control
 
 router.post("/register", registerUser)
 router.post("/login", loginUser)
-
+router.post("/set-mpin", protect, setupMpin)
+router.post("/profile", protect, getUserProfile)
 module.exports = router;

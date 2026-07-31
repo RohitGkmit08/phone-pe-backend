@@ -23,8 +23,7 @@ const registerUser = async(req, res) => {
 
         const salt = await bcrypt.genSalt(4)
         const hashPassword = await bcrypt.hash(password, salt);
-
-        // Added: Unique upiId generation. If it exists, append an incremental counter.
+        
         const sanitizedName = email.toLowerCase();
         const emailPrefix = sanitizedName.split("@")[0];
         let upiId = `${emailPrefix}@phonepe`;
@@ -60,7 +59,6 @@ const registerUser = async(req, res) => {
             })
         }
     }catch(err){
-        // Fixed: Return err.message instead of serializing the raw error object
         res.status(500).json({
             message: err.message || "Internal server error",
         })
@@ -104,8 +102,55 @@ const loginUser = async(req, res) => {
             message: err.message || "Internal server error",
         })
     }
-}
+};
+
+const setupMpin = async (req, res) => {
+    const { mpin } = req.body;
+
+    if (!mpin || !/^\d{4}$|^\d{6}$/.test(mpin)) {
+        return res.status(400).json({
+            message: "please provide a valid 4 or 6 digit MPIN"
+        });
+    }
+
+    try {
+        const salt = await bcrypt.genSalt(4);
+        const hashMpin = await bcrypt.hash(mpin, salt);
+
+        req.user.mpin = hashMpin;
+        await req.user.save();
+
+        res.json({
+            message: "MPIN setup successful"
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: err.message || "Internal server error"
+        });
+    }
+};
+
+const getUserProfile = async (req, res) => {
+    try {
+        res.json({
+            _id: req.user._id,
+            name: req.user.name,
+            email: req.user.email,
+            phone: req.user.phone,
+            upiId: req.user.upiId,
+            balance: req.user.balance,
+            hasMpinSet: !!req.user.mpin
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: err.message || "Internal server error"
+        });
+    }
+};
+
 module.exports = {
     registerUser,
     loginUser,
+    setupMpin,
+    getUserProfile
 };
